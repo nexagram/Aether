@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidSpace(spaceId) {
+      return spaceId is string && spaceId in ['PERSONAL', 'WORK', 'MEDIA', 'PRIVATE'];
+    }
+
+    function isValidSyncProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+             data.darkTheme is bool &&
+             data.oneHandedMode is bool &&
+             data.adBlockEnabled is bool &&
+             data.httpsOnly is bool &&
+             data.fingerprintShield is bool &&
+             data.memorySaver is bool &&
+             data.energySaver is bool &&
+             data.dohProvider is string && data.dohProvider in ['CLOUDFLARE', 'QUAD9', 'ADGUARD', 'SYSTEM'] &&
+             data.searchEngine is string && data.searchEngine in ['DUCKDUCKGO', 'GOOGLE', 'BRAVE', 'STARTPAGE'] &&
+             data.verticalTabs is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVaultEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.domain is string && data.domain.size() >= 1 && data.domain.size() <= 200 &&
+             data.username is string && data.username.size() <= 200 &&
+             data.ciphertext is string && data.ciphertext.size() >= 1 && data.ciphertext.size() <= 4096 &&
+             data.iv is string && data.iv.size() >= 1 && data.iv.size() <= 128 &&
+             data.strengthScore is int && data.strengthScore >= 0 && data.strengthScore <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHandoffTab(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() <= 240 &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 2048 &&
+             data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 80 &&
+             isValidSpace(data.spaceId) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 2048 &&
+             isValidSpace(data.spaceId) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScript(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.matchHost is string && data.matchHost.size() >= 1 && data.matchHost.size() <= 200 &&
+             data.code is string && data.code.size() <= 8000 &&
+             data.enabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/profile/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'darkTheme', 'oneHandedMode', 'adBlockEnabled', 'httpsOnly', 'fingerprintShield', 'memorySaver', 'energySaver', 'dohProvider', 'searchEngine', 'verticalTabs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'darkTheme', 'oneHandedMode', 'adBlockEnabled', 'httpsOnly', 'fingerprintShield', 'memorySaver', 'energySaver', 'dohProvider', 'searchEngine', 'verticalTabs', 'createdAt', 'updatedAt']) &&
+                       isValidSyncProfile(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       isValidSyncProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'darkTheme', 'oneHandedMode', 'adBlockEnabled', 'httpsOnly', 'fingerprintShield', 'memorySaver', 'energySaver', 'dohProvider', 'searchEngine', 'verticalTabs', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+
+    match /users/{userId}/vault/{entryId} {
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'title', 'domain', 'username', 'ciphertext', 'iv', 'strengthScore', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'domain', 'username', 'ciphertext', 'iv', 'strengthScore', 'createdAt', 'updatedAt']) &&
+                       isValidVaultEntry(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidVaultEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'domain', 'username', 'ciphertext', 'iv', 'strengthScore', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/handoff/{tabId} {
+      allow get: if isOwner(userId) && isValidId(tabId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(tabId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'title', 'url', 'deviceLabel', 'spaceId', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'url', 'deviceLabel', 'spaceId', 'createdAt', 'updatedAt']) &&
+                       isValidHandoffTab(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(tabId) &&
+                       isValidHandoffTab(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url', 'deviceLabel', 'spaceId', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(tabId);
+    }
+
+    match /users/{userId}/bookmarks/{bookmarkId} {
+      allow get: if isOwner(userId) && isValidId(bookmarkId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(bookmarkId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'title', 'url', 'spaceId', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'url', 'spaceId', 'createdAt', 'updatedAt']) &&
+                       isValidBookmark(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(bookmarkId) &&
+                       isValidBookmark(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url', 'spaceId', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(bookmarkId);
+    }
+
+    match /users/{userId}/scripts/{scriptId} {
+      allow get: if isOwner(userId) && isValidId(scriptId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(scriptId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'name', 'matchHost', 'code', 'enabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'matchHost', 'code', 'enabled', 'createdAt', 'updatedAt']) &&
+                       isValidScript(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(scriptId) &&
+                       isValidScript(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'matchHost', 'code', 'enabled', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(scriptId);
+    }
+  }
+}

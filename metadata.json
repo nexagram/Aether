@@ -1,0 +1,6 @@
+{
+  "name": "Aether",
+  "description": "Privacy-first adaptive web browser for Android and Android TV with Spaces, ad/tracker shield, E2EE password vault, userscript extensions, Handoff sync, and AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

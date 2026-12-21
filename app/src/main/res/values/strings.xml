@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">Aether</string>
+
+    <!-- Spaces -->
+    <string name="space_personal">Личное</string>
+    <string name="space_work">Работа</string>
+    <string name="space_media">Медиа</string>
+    <string name="space_private">Приватный</string>
+
+    <!-- Omnibox & Navigation -->
+    <string name="omnibox_placeholder">Поиск или адрес сайта…</string>
+    <string name="nav_back">Назад</string>
+    <string name="nav_forward">Вперёд</string>
+    <string name="nav_reload">Обновить</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_tabs">Вкладки</string>
+    <string name="nav_ai">Aether AI</string>
+    <string name="nav_menu">Меню</string>
+    <string name="nav_new_tab">Новая вкладка</string>
+    <string name="nav_close">Закрыть</string>
+
+    <!-- Start Page -->
+    <string name="start_tagline">Быстрый. Приватный. Твой.</string>
+    <string name="start_shield_blocked">Заблокировано</string>
+    <string name="start_handoff_title">Продолжить с другого устройства</string>
+    <string name="start_quick_access">Быстрый доступ</string>
+    <string name="start_ai_banner_title">Спроси Aether AI</string>
+    <string name="start_ai_banner_sub">Сводка страниц, перевод и разбор ссылок</string>
+
+    <!-- Tools & Actions -->
+    <string name="action_reader_mode">Режим чтения</string>
+    <string name="action_extensions">Расширения</string>
+    <string name="action_vault">Менеджер паролей</string>
+    <string name="action_command_palette">Палитра команд</string>
+    <string name="action_split_view">Разделённый экран</string>
+    <string name="action_tv_mode">TV-режим</string>
+    <string name="action_pip">Картинка в картинке</string>
+    <string name="action_screenshot">Скриншот</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_translate">Перевести страницу</string>
+    <string name="action_summarize">Краткая сводка</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_bookmark">В закладки</string>
+    <string name="action_desktop_site">Версия для ПК</string>
+    <string name="action_kiosk_mode">Режим киоска</string>
+
+    <!-- Auth & Sync -->
+    <string name="auth_sign_in_google">Войти через Google</string>
+    <string name="auth_sign_out">Выйти</string>
+    <string name="auth_sync_promo">Единая синхронизация вкладок, закладок, расширений и зашифрованного хранилища паролей между устройствами.</string>
+
+    <!-- Vault -->
+    <string name="vault_title">E2EE Сейф паролей</string>
+    <string name="vault_subtitle">Шифрование AES-256-GCM на устройстве</string>
+    <string name="vault_generate">Генератор</string>
+    <string name="vault_add">Добавить запись</string>
+    <string name="vault_passkeys_note">Passkeys / WebAuthn поддерживаются через системный Android Credential Manager для совместимых сайтов.</string>
+
+    <!-- TV Mode -->
+    <string name="tv_mode_badge">AETHER TV</string>
+    <string name="tv_mode_subtitle">Оптимизировано для пульта ДУ и большого экрана</string>
+    <string name="tv_exit_mode">Обычный режим</string>
+    <string name="tv_enter_url">Открыть адрес</string>
+    <string name="tv_clean_stream">Clean Stream</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_aether_logo">Логотип Aether</string>
+    <string name="cd_shield_status">Статус защиты</string>
+    <string name="cd_copy">Скопировать</string>
+    <string name="cd_delete">Удалить</string>
+    <string name="cd_toggle_password">Показать или скрыть пароль</string>
+    <string name="cd_send_message">Отправить сообщение</string>
+</resources>

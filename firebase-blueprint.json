@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "SyncProfile": {
+      "title": "SyncProfile",
+      "description": "Synced Aether browser preferences and privacy configuration for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Optional user display name." },
+        "darkTheme": { "type": "boolean", "description": "Whether Obsidian Dark theme is enabled." },
+        "oneHandedMode": { "type": "boolean", "description": "Whether bottom one-handed bar is enabled." },
+        "adBlockEnabled": { "type": "boolean", "description": "Whether ad and tracker blocking is enabled." },
+        "httpsOnly": { "type": "boolean", "description": "Whether HTTPS-Only upgrade mode is enabled." },
+        "fingerprintShield": { "type": "boolean", "description": "Whether anti-fingerprinting JS protection is active." },
+        "memorySaver": { "type": "boolean", "description": "Whether background tab hibernation is enabled." },
+        "energySaver": { "type": "boolean", "description": "Whether power-saving rendering mode is enabled." },
+        "dohProvider": { "type": "string", "enum": ["CLOUDFLARE", "QUAD9", "ADGUARD", "SYSTEM"], "description": "Selected DNS-over-HTTPS provider." },
+        "searchEngine": { "type": "string", "enum": ["DUCKDUCKGO", "GOOGLE", "BRAVE", "STARTPAGE"], "description": "Selected default search engine." },
+        "verticalTabs": { "type": "boolean", "description": "Whether vertical sidebar tabs are preferred on wide screens." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "darkTheme", "oneHandedMode", "adBlockEnabled", "httpsOnly", "fingerprintShield", "memorySaver", "energySaver", "dohProvider", "searchEngine", "verticalTabs", "createdAt", "updatedAt"]
+    },
+    "VaultEntry": {
+      "title": "VaultEntry",
+      "description": "End-to-end encrypted password vault record storing only AES-256-GCM ciphertext and IV.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Display label for the credential." },
+        "domain": { "type": "string", "description": "Associated website domain." },
+        "username": { "type": "string", "description": "Account username or email." },
+        "ciphertext": { "type": "string", "description": "Base64 AES-256-GCM encrypted password blob." },
+        "iv": { "type": "string", "description": "Base64 initialization vector." },
+        "strengthScore": { "type": "integer", "description": "Computed entropy strength score (0-100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "domain", "username", "ciphertext", "iv", "strengthScore", "createdAt", "updatedAt"]
+    },
+    "HandoffTab": {
+      "title": "HandoffTab",
+      "description": "Cross-device Handoff tab entry for continuing browsing between devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Webpage title." },
+        "url": { "type": "string", "description": "Webpage URL." },
+        "deviceLabel": { "type": "string", "description": "Source device name." },
+        "spaceId": { "type": "string", "enum": ["PERSONAL", "WORK", "MEDIA", "PRIVATE"], "description": "Workspace identifier." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "url", "deviceLabel", "spaceId", "createdAt", "updatedAt"]
+    },
+    "SyncedBookmark": {
+      "title": "SyncedBookmark",
+      "description": "User bookmark synced across Aether devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Bookmark display title." },
+        "url": { "type": "string", "description": "Bookmark URL." },
+        "spaceId": { "type": "string", "enum": ["PERSONAL", "WORK", "MEDIA", "PRIVATE"], "description": "Workspace identifier." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "url", "spaceId", "createdAt", "updatedAt"]
+    },
+    "SyncedScript": {
+      "title": "SyncedScript",
+      "description": "Custom JavaScript/CSS userscript extension synced across Aether devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Userscript name." },
+        "matchHost": { "type": "string", "description": "Host pattern or * for all sites." },
+        "code": { "type": "string", "description": "JavaScript or CSS source snippet." },
+        "enabled": { "type": "boolean", "description": "Whether script is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "matchHost", "code", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/SyncProfile" },
+      "description": "Per-user synced browser settings."
+    },
+    "/users/{userId}/vault/{entryId}": {
+      "schema": { "$ref": "#/entities/VaultEntry" },
+      "description": "Per-user encrypted password vault entries."
+    },
+    "/users/{userId}/handoff/{tabId}": {
+      "schema": { "$ref": "#/entities/HandoffTab" },
+      "description": "Per-user cross-device Handoff tabs."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/SyncedBookmark" },
+      "description": "Per-user synced bookmarks."
+    },
+    "/users/{userId}/scripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/SyncedScript" },
+      "description": "Per-user synced userscripts."
+    }
+  }
+}
