@@ -104,6 +104,7 @@ import com.example.ui.viewmodel.AetherCloudViewModel
 import com.example.ui.viewmodel.AetherViewModel
 import com.example.ui.viewmodel.SyncState
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 
@@ -121,22 +122,34 @@ fun AetherBrowserApp(
     val webCommand by browserVm.webCommand.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+    val isFirebaseReady = remember(context) {
+        runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+    }
+    var currentUser by remember {
+        mutableStateOf(if (isFirebaseReady) runCatching { Firebase.auth.currentUser }.getOrNull() else null)
     }
 
-    LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser },
-            onUnauthenticated = { },
-            scope = scope,
-        )
+    DisposableEffect(isFirebaseReady) {
+        if (!isFirebaseReady) {
+            onDispose { }
+        } else {
+            val auth = Firebase.auth
+            val listener = FirebaseAuth.AuthStateListener { a -> currentUser = a.currentUser }
+            auth.addAuthStateListener(listener)
+            onDispose { auth.removeAuthStateListener(listener) }
+        }
+    }
+
+    LaunchedEffect(isFirebaseReady) {
+        if (isFirebaseReady) {
+            attemptAutoSignIn(
+                context = context,
+                credentialManager = credentialManager,
+                onAuthSuccess = { currentUser = runCatching { Firebase.auth.currentUser }.getOrNull() },
+                onUnauthenticated = { },
+                scope = scope,
+            )
+        }
     }
 
     LaunchedEffect(initialUrl) {
@@ -156,7 +169,7 @@ fun AetherBrowserApp(
             context = context,
             credentialManager = credentialManager,
             onAuthSuccess = {
-                currentUser = Firebase.auth.currentUser
+                currentUser = if (isFirebaseReady) runCatching { Firebase.auth.currentUser }.getOrNull() else null
                 browserVm.showStatus("Вход выполнен: синхронизация включена")
             },
             onAuthError = { err -> browserVm.showStatus(err) },

@@ -2,7 +2,6 @@ package com.example.data.firebase
 
 import android.content.Context
 import android.os.Build
-import com.example.R
 import com.example.data.model.BrowserSettings
 import com.example.data.model.HandoffTabDoc
 import com.example.data.model.LocalVaultEntry
@@ -30,11 +29,23 @@ import kotlinx.coroutines.tasks.await
  * Authenticated Firestore repository for Aether cross-device sync (profile, E2EE vault,
  * Handoff tabs, bookmarks, and userscripts). Always uses the provisioned named database ID.
  */
+private fun resolveDatabaseId(context: Context): String {
+    val resId = context.resources.getIdentifier(
+        "firestore_database_id",
+        "string",
+        context.packageName,
+    )
+    if (resId == 0) {
+        throw IllegalStateException("firestore_database_id resource not found.")
+    }
+    return context.getString(resId)
+}
+
 class AetherCloudRepository(private val db: FirebaseFirestore) {
 
     constructor(context: Context) : this(
         FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id),
+            resolveDatabaseId(context.applicationContext),
         ),
     )
 
