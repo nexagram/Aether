@@ -58,25 +58,23 @@ jobs:
       - name: Copy APK to friendly name
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Aether-debug.apk
-          ls -lh dist/Aether-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Aether-v1.1.0-debug.apk
+          ls -lh dist/Aether-v1.1.0-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Aether-Android-TV-APK
-          path: dist/Aether-debug.apk
+          name: Aether-v1.1.0-Android-TV-APK
+          path: dist/Aether-v1.1.0-debug.apk
           retention-days: 30
 
-      - name: Publish rolling Nightly Release (direct phone download)
+      - name: Publish Release (direct phone download)
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="nightly"
-          gh release delete "$TAG" --yes 2>/dev/null || true
-          git push origin ":refs/tags/$TAG" 2>/dev/null || true
-          gh release create "$TAG" dist/Aether-debug.apk \
-            --title "Aether Nightly Build" \
-            --notes "Автоматическая сборка Aether (Android + Android TV режим). Скачайте Aether-debug.apk и установите на телефон или TV." \
+          TAG="v1.1.0-b${{ github.run_number }}"
+          gh release create "$TAG" dist/Aether-v1.1.0-debug.apk \
+            --title "Aether v1.1.0 (Build #${{ github.run_number }})" \
+            --notes "Автоматическая сборка Aether v1.1.0 (Android + Android TV режим). Скачайте Aether-v1.1.0-debug.apk и установите на телефон или TV." \
             --latest
